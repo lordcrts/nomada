@@ -1,0 +1,1463 @@
+@import 'tailwindcss';
+
+/*
+ * Tokens de diseño. El layout se hace con utilidades de Tailwind (flexbox + grid);
+ * los estilos de los componentes y todas las animaciones están más abajo como CSS plano.
+ */
+@theme {
+  --color-paper: #f5f2ed;
+  --color-ink: #16120e;
+  --color-muted: #6b645c;
+  --color-body: #4a443d;
+  --color-line: #e2dbd1;
+  --color-ok: #18804a;
+  --color-ok-ink: #125e37;
+  --color-ok-soft: #e3f3ea;
+  --color-danger: #c62828;
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-display: Unbounded, Inter, sans-serif;
+}
+
+/* Los colores de acento son custom properties animables: cambiar de colorway cambia el tema de toda la UI. */
+@property --acc {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ee6a2e;
+}
+@property --acc-soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fce4d6;
+}
+@property --on-acc {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #16120e;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2.5px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .nm-root {
+    transition:
+      --acc 0.7s ease,
+      --acc-soft 0.7s ease,
+      --on-acc 0.7s ease;
+  }
+  .nm-c-sunset {
+    --acc: #ee6a2e;
+    --acc-soft: #fce4d6;
+    --on-acc: #16120e;
+  }
+  .nm-c-ocean {
+    --acc: #2a93d8;
+    --acc-soft: #dceefa;
+    --on-acc: #0e1a24;
+  }
+  .nm-c-grape {
+    --acc: #5b34e0;
+    --acc-soft: #e8e1fc;
+    --on-acc: #ffffff;
+  }
+
+  .nm-ico {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex: none;
+  }
+  .nm-disp {
+    font-family: var(--font-display);
+  }
+  .nm-scroll {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .nm-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* ---------- Transiciones de pantalla y entrada escalonada ---------- */
+  .nm-fwd {
+    animation: nmInR 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .nm-back {
+    animation: nmInL 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .nm-fade {
+    animation: nmFade 0.45s ease both;
+  }
+  .nm-rise {
+    animation: nmRise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .nm-d1 {
+    animation-delay: 0.06s;
+  }
+  .nm-d2 {
+    animation-delay: 0.12s;
+  }
+  .nm-d3 {
+    animation-delay: 0.18s;
+  }
+  .nm-d4 {
+    animation-delay: 0.24s;
+  }
+  .nm-d5 {
+    animation-delay: 0.3s;
+  }
+  .nm-d6 {
+    animation-delay: 0.36s;
+  }
+  .nm-d7 {
+    animation-delay: 0.42s;
+  }
+  .nm-d8 {
+    animation-delay: 0.5s;
+  }
+
+  /* Feedback elástico al presionar, compartido por todos los botones. */
+  .nm-press {
+    transition:
+      transform 0.18s cubic-bezier(0.3, 0.7, 0.4, 1.5),
+      box-shadow 0.25s,
+      background-color 0.35s,
+      color 0.35s,
+      border-color 0.25s;
+  }
+  .nm-press:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+
+  /* ---------- Hero del producto ---------- */
+  .nm-hero-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transform: scale(1.12);
+    transition:
+      opacity 0.7s ease,
+      transform 1.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .nm-hero-img.on {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .nm-float {
+    animation: nmFloat 7s ease-in-out infinite;
+  }
+  .nm-dot-i {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.6);
+    transition:
+      width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+      background-color 0.3s;
+  }
+  .nm-dot-i.on {
+    width: 28px;
+    background: #fff;
+  }
+  .nm-pulse {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--acc);
+    flex: none;
+  }
+  .nm-pulse::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--acc);
+    animation: nmPulse 1.6s ease-out infinite;
+  }
+  .nm-marquee {
+    display: flex;
+    width: max-content;
+    animation: nmMarq 16s linear infinite;
+  }
+  .nm-star {
+    color: var(--acc);
+    margin: 0 14px;
+  }
+
+  .nm-icon-btn {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(255, 255, 255, 0.92);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 4px 14px -6px rgba(22, 18, 14, 0.35);
+    backdrop-filter: blur(10px);
+  }
+  /* Acceso directo al carrito en la barra superior (oscuro, solo ícono), con el mismo estilo que el CTA principal. */
+  .nm-cart-pill {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-ink);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 4px 14px -6px rgba(22, 18, 14, 0.6);
+  }
+  .nm-fav svg {
+    fill: #e5484d;
+    stroke: #e5484d;
+    animation: nmHeart 0.45s cubic-bezier(0.3, 0.7, 0.4, 1.6);
+  }
+  .nm-badge {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--color-ink);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    border: 2px solid #fff;
+  }
+  /* Dos keyframes idénticos: alternar la clase reinicia la animación en cada cambio. */
+  .nm-bumpA {
+    animation: nmBumpA 0.55s cubic-bezier(0.3, 0.7, 0.4, 1.6);
+  }
+  .nm-bumpB {
+    animation: nmBumpB 0.55s cubic-bezier(0.3, 0.7, 0.4, 1.6);
+  }
+
+  .nm-label {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .nm-link {
+    background: none;
+    border: 0;
+    padding: 0;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .nm-thumb {
+    aspect-ratio: 1 / 1;
+    border-radius: 16px;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    background: #fff;
+    transition:
+      box-shadow 0.3s,
+      transform 0.3s cubic-bezier(0.3, 0.7, 0.4, 1.5);
+  }
+  .nm-thumb.on {
+    box-shadow:
+      0 0 0 2.5px var(--color-paper),
+      0 0 0 4.5px var(--color-ink);
+    transform: translateY(-3px);
+  }
+  .nm-sw {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 0;
+    padding: 6px;
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px #d6cec3;
+    transition:
+      box-shadow 0.3s,
+      transform 0.3s cubic-bezier(0.3, 0.7, 0.4, 1.6);
+  }
+  .nm-sw.on {
+    box-shadow: inset 0 0 0 2.5px var(--color-ink);
+    transform: scale(1.08);
+  }
+  .nm-sw-in {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+  }
+  .nm-size {
+    height: 50px;
+    border-radius: 14px;
+    border: 1.5px solid var(--color-line);
+    background: #fff;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .nm-size:hover:not(:disabled) {
+    border-color: var(--color-ink);
+  }
+  .nm-size.on {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px -8px rgba(22, 18, 14, 0.6);
+  }
+  .nm-size:disabled {
+    color: #8e867c;
+    background: #efeae3;
+    text-decoration: line-through;
+  }
+  .nm-shakeA {
+    animation: nmShakeA 0.5s;
+  }
+  .nm-shakeB {
+    animation: nmShakeB 0.5s;
+  }
+  .nm-errmsg {
+    color: var(--color-danger);
+    font-size: 13px;
+    font-weight: 500;
+    margin-top: 6px;
+    animation: nmRise 0.35s ease both;
+  }
+  .nm-stepper {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: #fff;
+    border: 1.5px solid var(--color-line);
+    border-radius: 999px;
+    padding: 2px;
+  }
+  .nm-step-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 0;
+    background: transparent;
+    display: grid;
+    place-items: center;
+  }
+  .nm-step-btn:hover:not(:disabled) {
+    background: #f1ece5;
+  }
+  .nm-step-btn:disabled {
+    opacity: 0.35;
+  }
+  .nm-acc-btn {
+    width: 100%;
+    min-height: 56px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: none;
+    border: 0;
+    padding: 0;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+  }
+  .nm-chev {
+    display: grid;
+    transition: transform 0.35s cubic-bezier(0.3, 0.7, 0.4, 1.4);
+  }
+  .nm-chev.open {
+    transform: rotate(180deg);
+  }
+  .nm-acc-body {
+    padding: 0 0 18px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--color-body);
+    animation: nmRise 0.4s ease both;
+  }
+  .nm-perk {
+    background: #fff;
+    border-radius: 18px;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .nm-perk-ic {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--acc-soft);
+    display: grid;
+    place-items: center;
+  }
+  .nm-stock {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .nm-stock.low {
+    color: #a1451c;
+  }
+
+  /* ---------- Barra inferior y CTAs ---------- */
+  .nm-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 20px calc(18px + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(16px);
+    border-top: 1px solid #ece6dd;
+  }
+  .nm-cta {
+    position: relative;
+    overflow: hidden;
+    flex: 1;
+    min-width: 0;
+    height: 56px;
+    border-radius: 18px;
+    border: 0;
+    background: var(--color-ink);
+    color: #fff;
+    font-weight: 700;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 12px 24px -12px rgba(22, 18, 14, 0.7);
+  }
+  .nm-cta::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 60px;
+    left: -80px;
+    background: rgba(255, 255, 255, 0.16);
+    transform: skewX(-20deg);
+    animation: nmShine 3.6s ease-in-out infinite;
+  }
+  .nm-cta.ok {
+    background: var(--color-ok);
+  }
+  .nm-cta.wait {
+    background: #3a342d;
+  }
+  /* Deshabilitado (p. ej. sin talla elegida): claramente inactivo, sin sombra ni brillo. */
+  .nm-cta:disabled {
+    background: #e2dbd1;
+    color: #5e574f;
+    box-shadow: none;
+  }
+  .nm-cta:disabled::after {
+    display: none;
+  }
+  .nm-cta2 {
+    width: 100%;
+    height: 54px;
+    border-radius: 16px;
+    border: 1.5px solid var(--color-ink);
+    background: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .nm-spin {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2.5px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #fff;
+    animation: nmRot 0.7s linear infinite;
+  }
+  .nm-pop {
+    animation: nmPop 0.5s cubic-bezier(0.3, 0.7, 0.4, 1.6) both;
+  }
+
+  /* Imagen del producto volando al carrito: los deltas de inicio/fin salen de rects del DOM medidos. */
+  .nm-fly {
+    position: fixed;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    object-fit: cover;
+    z-index: 60;
+    pointer-events: none;
+    box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.5);
+    animation: nmFly 0.75s cubic-bezier(0.55, 0, 0.6, 1) forwards;
+  }
+
+  /* ---------- Overlays: scrim, bottom sheet y backdrop ---------- */
+  .nm-scrim {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    padding: 0;
+    background: rgba(22, 18, 14, 0.5);
+    animation: nmFade 0.3s ease both;
+    cursor: default;
+  }
+  .nm-sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #fff;
+    border-radius: 28px 28px 0 0;
+    padding: 10px 20px calc(24px + env(safe-area-inset-bottom));
+    animation: nmSheet 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+    box-shadow: 0 -20px 40px -20px rgba(0, 0, 0, 0.3);
+  }
+  .nm-handle {
+    width: 44px;
+    height: 5px;
+    border-radius: 999px;
+    background: #ddd6cc;
+    margin: 0 auto 14px;
+  }
+  .nm-shipbar {
+    height: 6px;
+    border-radius: 999px;
+    background: #efeae3;
+    overflow: hidden;
+  }
+  .nm-shipbar i {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: var(--color-ok);
+    transform-origin: left;
+    animation: nmGrowX 1s 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  /* Backdrop de Material: la capa trasera retrocede mientras la frontal se desliza encima. */
+  .nm-back-layer {
+    transition:
+      transform 0.55s cubic-bezier(0.2, 0.9, 0.25, 1),
+      filter 0.55s ease;
+  }
+  .nm-back-layer.concealed {
+    transform: scale(0.94) translateY(-10px);
+    filter: brightness(0.6);
+    pointer-events: none;
+  }
+  .nm-front-layer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: 84px;
+    z-index: 12;
+    background: var(--color-paper);
+    border-radius: 28px 28px 0 0;
+    box-shadow: 0 -24px 48px -24px rgba(0, 0, 0, 0.45);
+    animation: nmSheet 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+    overflow: hidden;
+  }
+
+  /* ---------- Campos de formulario (labels flotantes) ---------- */
+  .nm-field {
+    position: relative;
+  }
+  .nm-field input,
+  .nm-field select {
+    width: 100%;
+    height: 58px;
+    border-radius: 14px;
+    border: 1.5px solid var(--color-line);
+    background: #fff;
+    padding: 22px 14px 6px;
+    font: inherit;
+    font-size: 16px;
+    color: var(--color-ink);
+    outline: none;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.25s,
+      background-color 0.2s;
+    appearance: none;
+  }
+  .nm-field input:focus,
+  .nm-field select:focus {
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 4px var(--acc-soft);
+  }
+  .nm-field label {
+    position: absolute;
+    left: 15px;
+    top: 19px;
+    font-size: 15px;
+    color: var(--color-muted);
+    pointer-events: none;
+    transition:
+      top 0.2s,
+      font-size 0.2s,
+      color 0.2s;
+  }
+  .nm-field input:focus + label,
+  .nm-field input:not(:placeholder-shown) + label,
+  .nm-field label.nm-up {
+    top: 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .nm-field.err input,
+  .nm-field.err select {
+    border-color: var(--color-danger);
+    background: #fff8f7;
+  }
+  .nm-field.err label {
+    color: var(--color-danger);
+  }
+  .nm-field-end {
+    position: absolute;
+    right: 14px;
+    top: 17px;
+    pointer-events: none;
+    color: var(--color-muted);
+  }
+  .nm-h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  .nm-h3 {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .nm-opt {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    border: 1.5px solid var(--color-ink);
+    background: #fff;
+    text-align: left;
+    box-shadow: 0 0 0 4px var(--acc-soft);
+  }
+  .nm-radio {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--color-ink);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .nm-radio::after {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--color-ink);
+    animation: nmPop 0.4s 0.3s cubic-bezier(0.3, 0.7, 0.4, 1.6) both;
+  }
+  .nm-demo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1.5px dashed #a39a8f;
+    background: transparent;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .nm-demo:hover {
+    border-color: var(--color-ink);
+    background: #fff;
+  }
+
+  /* ---------- Progreso del checkout ---------- */
+  .nm-track {
+    height: 5px;
+    border-radius: 999px;
+    background: var(--color-line);
+    overflow: hidden;
+  }
+  .nm-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    background: var(--color-ink);
+    transition:
+      width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+      background-color 0.4s;
+  }
+  .nm-fill.done {
+    width: 100%;
+  }
+  .nm-fill.cur {
+    width: 100%;
+    background: var(--acc);
+  }
+  .nm-steplbl {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+  .nm-steplbl.on {
+    color: var(--color-ink);
+  }
+
+  /* ---------- Tarjeta de crédito 3D ---------- */
+  .nm-card-wrap {
+    perspective: 1200px;
+    animation: nmCardIn 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .nm-card {
+    position: relative;
+    height: 206px;
+    transform-style: preserve-3d;
+    transition: transform 0.8s cubic-bezier(0.3, 0.9, 0.3, 1);
+  }
+  .nm-card.flip {
+    transform: rotateY(180deg);
+  }
+  .nm-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 22px;
+    overflow: hidden;
+    backface-visibility: hidden;
+    background: var(--color-ink);
+    color: #fff;
+    box-shadow: 0 24px 40px -20px rgba(22, 18, 14, 0.7);
+  }
+  .nm-face-f {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .nm-face-b {
+    transform: rotateY(180deg);
+  }
+  .nm-orb {
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    border-radius: 50%;
+    right: -70px;
+    top: -100px;
+    background: var(--acc);
+  }
+  .nm-orb2 {
+    position: absolute;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    left: 40px;
+    bottom: -110px;
+    border: 2px solid rgba(255, 255, 255, 0.16);
+  }
+  .nm-chip {
+    width: 42px;
+    height: 32px;
+    border-radius: 7px;
+    background: #d9b865;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+  }
+  .nm-cnum {
+    font-size: 20px;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .nm-brand-logo {
+    animation: nmPop 0.45s cubic-bezier(0.3, 0.7, 0.4, 1.6) both;
+  }
+  .nm-hint {
+    border-radius: 16px;
+    background: var(--acc-soft);
+    padding: 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .nm-chipbtn {
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 0;
+    background: #fff;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  /* ---------- Resumen ---------- */
+  .nm-box {
+    background: #fff;
+    border-radius: 20px;
+    padding: 16px;
+  }
+  .nm-edit {
+    background: none;
+    border: 0;
+    min-height: 44px;
+    padding: 0 4px;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .nm-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14.5px;
+    padding: 5px 0;
+  }
+  .nm-terms {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: 14px;
+    line-height: 1.45;
+    padding: 12px 14px;
+    border-radius: 16px;
+    border: 1.5px solid transparent;
+  }
+  .nm-terms.err {
+    border-color: var(--color-danger);
+    background: #fff8f7;
+  }
+  .nm-terms input {
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    accent-color: var(--color-ink);
+    flex: none;
+  }
+  .nm-terms a {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* ---------- Procesando ---------- */
+  .nm-proc-ring {
+    position: absolute;
+    inset: 0;
+    animation: nmRot 1.3s linear infinite;
+  }
+  .nm-proc-ring circle {
+    fill: none;
+    stroke: var(--on-acc);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 130 440;
+  }
+  .nm-bob {
+    animation: nmBob 1.2s ease-in-out infinite;
+  }
+  .nm-pbar {
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.14);
+    overflow: hidden;
+    width: 100%;
+  }
+  .nm-pbar i {
+    display: block;
+    height: 100%;
+    background: var(--on-acc);
+    transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .nm-pstep {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    transition: opacity 0.4s;
+  }
+  .nm-pstep.pending {
+    opacity: 0.55;
+  }
+  .nm-pic {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--on-acc);
+    flex: none;
+  }
+  .nm-pic.done {
+    background: var(--on-acc);
+    color: var(--acc);
+  }
+  .nm-pic-spin {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    border-top-color: var(--on-acc);
+    border-right-color: var(--on-acc);
+    animation: nmRot 0.7s linear infinite;
+  }
+
+  /* ---------- Resultado ---------- */
+  .nm-ok-badge {
+    width: 104px;
+    height: 104px;
+    border-radius: 50%;
+    background: var(--color-ok);
+    display: grid;
+    place-items: center;
+    animation:
+      nmPop 0.6s cubic-bezier(0.3, 0.7, 0.4, 1.6) both,
+      nmRingOk 1.6s 0.6s ease-out infinite;
+  }
+  .nm-ok-badge path {
+    stroke: #fff;
+    stroke-width: 4;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 60;
+    stroke-dashoffset: 60;
+    animation: nmDraw 0.5s 0.45s ease forwards;
+  }
+  .nm-err-badge {
+    width: 104px;
+    height: 104px;
+    border-radius: 50%;
+    background: var(--color-danger);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 0 12px #f9dedc;
+    animation:
+      nmPop 0.5s cubic-bezier(0.3, 0.7, 0.4, 1.6) both,
+      nmShakeA 0.5s 0.6s;
+  }
+  .nm-err-badge path {
+    stroke: #fff;
+    stroke-width: 4;
+    fill: none;
+    stroke-linecap: round;
+    stroke-dasharray: 40;
+    stroke-dashoffset: 40;
+    animation: nmDraw 0.35s 0.35s ease forwards;
+  }
+  .nm-confetti {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .nm-conf {
+    position: absolute;
+    top: -30px;
+    border-radius: 2px;
+    animation-timing-function: cubic-bezier(0.3, 0.6, 0.6, 1);
+    animation-fill-mode: both;
+  }
+  .nm-confA {
+    animation-name: nmConfA;
+  }
+  .nm-confB {
+    animation-name: nmConfB;
+  }
+  .nm-tl {
+    position: relative;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding-bottom: 16px;
+  }
+  .nm-tl:last-child {
+    padding-bottom: 0;
+  }
+  .nm-tl-line {
+    position: absolute;
+    left: 13px;
+    top: 28px;
+    bottom: 0;
+    width: 2px;
+    background: var(--color-line);
+  }
+  .nm-tl:last-child .nm-tl-line {
+    display: none;
+  }
+  .nm-tl-dot {
+    position: relative;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    flex: none;
+    background: #efeae3;
+    color: var(--color-muted);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .nm-tl-dot.done {
+    background: var(--color-ok);
+    color: #fff;
+  }
+  .nm-tl-dot.cur {
+    background: var(--color-ink);
+    color: #fff;
+    animation: nmBeacon 1.8s infinite;
+  }
+  .nm-note {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 14px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.45;
+    text-align: left;
+  }
+  .nm-note.ok {
+    background: var(--color-ok-soft);
+    color: var(--color-ok-ink);
+  }
+  .nm-note.info {
+    background: #fff;
+    color: var(--color-body);
+  }
+}
+
+/*
+ * ---------- Escritorio (≥1024px) ----------
+ * Las mismas pantallas, adaptadas con utilidades `lg:` más estas reglas. Todo lo de aquí está
+ * detrás de una query min-width, así que el layout móvil no se toca.
+ */
+@media (min-width: 1024px) {
+  /* Galería: hero cuadrado con zoom al pasar el cursor que lo sigue (el origen se fija desde JS). */
+  .nm-zoom {
+    position: absolute;
+    inset: 0;
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .nm-gallery {
+    cursor: zoom-in;
+  }
+  .nm-arrow {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(255, 255, 255, 0.94);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 8px 20px -10px rgba(22, 18, 14, 0.5);
+  }
+  .nm-arrow:hover {
+    background: #fff;
+  }
+  .nm-thumb img {
+    transition: transform 0.5s ease;
+  }
+  .nm-thumb:hover img {
+    transform: scale(1.08);
+  }
+  .nm-cta:hover:not(:disabled) {
+    box-shadow: 0 18px 32px -14px rgba(22, 18, 14, 0.9);
+    transform: translateY(-2px);
+  }
+
+  /* Vista previa de la tarjeta: proporciones de tarjeta de crédito en lugar de una altura fija. */
+  .nm-card-wrap {
+    max-width: 380px;
+  }
+}
+@media (min-width: 1024px) and (hover: hover) {
+  .nm-gallery:hover .nm-zoom {
+    transform: scale(1.55);
+  }
+}
+
+/* Tablets en adelante (≥768px): el bottom sheet del carrito se convierte en un drawer a la derecha. */
+@media (min-width: 768px) {
+  .nm-cart {
+    left: auto;
+    top: 0;
+    width: 460px;
+    max-width: none;
+  }
+  .nm-cart .nm-sheet {
+    top: 0;
+    padding: 28px;
+    border-radius: 0;
+    overflow-y: auto;
+    animation-name: nmDrawer;
+    box-shadow: -30px 0 60px -30px rgba(0, 0, 0, 0.35);
+  }
+  .nm-cart .nm-handle {
+    display: none;
+  }
+}
+
+@keyframes nmDrawer {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes nmInR {
+  from {
+    transform: translateX(48px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes nmInL {
+  from {
+    transform: translateX(-48px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes nmFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes nmRise {
+  from {
+    transform: translateY(22px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes nmFloat {
+  0%,
+  100% {
+    transform: scale(1) translateY(0);
+  }
+  50% {
+    transform: scale(1.035) translateY(-6px);
+  }
+}
+@keyframes nmPulse {
+  to {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+@keyframes nmMarq {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes nmHeart {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.3);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes nmBumpA {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes nmBumpB {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes nmShakeA {
+  10%,
+  90% {
+    transform: translateX(-2px);
+  }
+  20%,
+  80% {
+    transform: translateX(4px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-8px);
+  }
+  40%,
+  60% {
+    transform: translateX(8px);
+  }
+}
+@keyframes nmShakeB {
+  10%,
+  90% {
+    transform: translateX(-2px);
+  }
+  20%,
+  80% {
+    transform: translateX(4px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-8px);
+  }
+  40%,
+  60% {
+    transform: translateX(8px);
+  }
+}
+@keyframes nmShine {
+  0%,
+  60% {
+    left: -80px;
+  }
+  100% {
+    left: 120%;
+  }
+}
+@keyframes nmRot {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes nmPop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes nmFly {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 0;
+  }
+  15% {
+    transform: translate(0, -40px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--fly-dx), var(--fly-dy)) scale(0.22);
+    opacity: 0.6;
+  }
+}
+@keyframes nmSheet {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes nmGrowX {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes nmCardIn {
+  from {
+    transform: translateY(24px) rotateX(18deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes nmRingOk {
+  from {
+    box-shadow: 0 0 0 0 rgba(24, 128, 74, 0.4);
+  }
+  to {
+    box-shadow: 0 0 0 26px rgba(24, 128, 74, 0);
+  }
+}
+@keyframes nmDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes nmConfA {
+  0% {
+    transform: translate(0, 0) rotate(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(40px, 110vh) rotate(720deg);
+    opacity: 0.9;
+  }
+}
+@keyframes nmConfB {
+  0% {
+    transform: translate(0, 0) rotate(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50px, 110vh) rotate(-540deg);
+    opacity: 0.9;
+  }
+}
+@keyframes nmBeacon {
+  0% {
+    box-shadow: 0 0 0 0 rgba(22, 18, 14, 0.3);
+  }
+  100% {
+    box-shadow: 0 0 0 12px rgba(22, 18, 14, 0);
+  }
+}
+@keyframes nmBob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(4deg);
+  }
+}
+
+/*
+ * Teléfonos muy pequeños (320–359px, p. ej. iPhone SE de 1.ª gen. / Galaxy Fold plegado):
+ * barras más compactas, CTAs en una sola línea, beneficios apilados y un número de tarjeta que cabe.
+ */
+@media (max-width: 359px) {
+  .nm-bar {
+    gap: 12px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .nm-cta {
+    font-size: 15px;
+    gap: 8px;
+    padding: 0 12px;
+  }
+  .nm-cta-ico {
+    display: none;
+  }
+  .nm-bar-total {
+    font-size: 16px;
+  }
+  .nm-perk {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .nm-h2 {
+    font-size: 20px;
+  }
+  .nm-face-f {
+    padding: 18px;
+  }
+  .nm-cnum {
+    font-size: 16px;
+    letter-spacing: 0.06em;
+  }
+}
+
+/* Los textos de los CTAs nunca saltan de línea: el botón reduce sus espacios/fuente (ver arriba). */
+.nm-cta,
+.nm-cta2 {
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
