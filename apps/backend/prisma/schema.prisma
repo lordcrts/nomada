@@ -1,0 +1,126 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TransactionStatus {
+  PENDING
+  APPROVED
+  DECLINED
+  VOIDED
+  ERROR
+}
+
+enum DeliveryStatus {
+  PENDING
+  ASSIGNED
+  CANCELLED
+}
+
+model Product {
+  id           String        @id @default(uuid()) @db.Uuid
+  name         String        @db.VarChar(120)
+  description  String
+  imageUrl     String        @map("image_url")
+  priceInCents Int           @map("price_in_cents")
+  currency     String           @default("COP") @db.Char(3)
+  createdAt    DateTime         @default(now()) @map("created_at")
+  updatedAt    DateTime         @updatedAt @map("updated_at")
+  variants     ProductVariant[]
+  transactions Transaction[]
+  deliveries   Delivery[]
+
+  @@map("products")
+}
+
+/// Combinación comprable de color + talla. El stock vive aquí, por variante.
+model ProductVariant {
+  id           String        @id @default(uuid()) @db.Uuid
+  productId    String        @map("product_id") @db.Uuid
+  colorKey     String        @map("color_key") @db.VarChar(30)
+  colorName    String        @map("color_name") @db.VarChar(40)
+  colorHex     String        @map("color_hex") @db.Char(7)
+  size         String        @db.VarChar(10)
+  stock        Int
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  product      Product       @relation(fields: [productId], references: [id])
+  transactions Transaction[]
+  deliveries   Delivery[]
+
+  @@unique([productId, colorKey, size])
+  @@map("product_variants")
+}
+
+model Customer {
+  id           String        @id @default(uuid()) @db.Uuid
+  email        String        @unique @db.VarChar(254)
+  fullName     String        @map("full_name") @db.VarChar(120)
+  phoneNumber  String        @map("phone_number") @db.VarChar(20)
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  transactions Transaction[]
+  deliveries   Delivery[]
+
+  @@map("customers")
+}
+
+model Transaction {
+  id                    String            @id @default(uuid()) @db.Uuid
+  reference             String            @unique @db.VarChar(64)
+  productId             String            @map("product_id") @db.Uuid
+  variantId             String            @map("variant_id") @db.Uuid
+  customerId            String            @map("customer_id") @db.Uuid
+  quantity              Int
+  productAmountInCents  Int               @map("product_amount_in_cents")
+  baseFeeInCents        Int               @map("base_fee_in_cents")
+  deliveryFeeInCents    Int               @map("delivery_fee_in_cents")
+  totalInCents          Int               @map("total_in_cents")
+  currency              String            @db.Char(3)
+  status                TransactionStatus @default(PENDING)
+  statusMessage         String?           @map("status_message")
+  providerTransactionId String?           @unique @map("provider_transaction_id") @db.VarChar(64)
+  cardBrand             String?           @map("card_brand") @db.VarChar(20)
+  cardLastFour          String?           @map("card_last_four") @db.Char(4)
+  createdAt             DateTime          @default(now()) @map("created_at")
+  updatedAt             DateTime          @updatedAt @map("updated_at")
+  product               Product           @relation(fields: [productId], references: [id])
+  variant               ProductVariant    @relation(fields: [variantId], references: [id])
+  customer              Customer          @relation(fields: [customerId], references: [id])
+  delivery              Delivery?
+
+  @@index([status])
+  @@index([customerId])
+  @@map("transactions")
+}
+
+model Delivery {
+  id            String         @id @default(uuid()) @db.Uuid
+  transactionId String         @unique @map("transaction_id") @db.Uuid
+  customerId    String         @map("customer_id") @db.Uuid
+  productId     String         @map("product_id") @db.Uuid
+  variantId     String         @map("variant_id") @db.Uuid
+  quantity      Int
+  recipientName String         @map("recipient_name") @db.VarChar(120)
+  addressLine1  String         @map("address_line_1") @db.VarChar(200)
+  addressLine2  String?        @map("address_line_2") @db.VarChar(200)
+  city          String         @db.VarChar(80)
+  region        String         @db.VarChar(80)
+  postalCode    String?        @map("postal_code") @db.VarChar(12)
+  country       String         @default("CO") @db.Char(2)
+  phoneNumber   String         @map("phone_number") @db.VarChar(20)
+  status        DeliveryStatus @default(PENDING)
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  transaction   Transaction    @relation(fields: [transactionId], references: [id])
+  customer      Customer       @relation(fields: [customerId], references: [id])
+  product       Product        @relation(fields: [productId], references: [id])
+  variant       ProductVariant @relation(fields: [variantId], references: [id])
+
+  @@map("deliveries")
+}
