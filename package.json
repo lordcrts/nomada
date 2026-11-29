@@ -1,0 +1,28 @@
+{
+  "name": "checkout-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Single-product checkout with card payments: NestJS API + SPA frontend",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "backend:dev": "npm run start:dev -w apps/backend",
+    "backend:test": "npm run test:cov -w apps/backend",
+    "backend:build": "npm run build -w apps/backend",
+    "frontend:dev": "npm run dev -w apps/frontend",
+    "frontend:test": "npm run test:cov -w apps/frontend",
+    "frontend:build": "npm run build -w apps/frontend",
+    "test": "npm run test:cov -w apps/backend && npm run test:cov -w apps/frontend",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1"
+  }
+}
