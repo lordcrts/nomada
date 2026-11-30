@@ -7,6 +7,15 @@ Tienda de un solo producto (la sneaker *Nómada Low 01*, 3 colores × 9 tallas) 
 | `apps/backend` | NestJS 11 · Prisma 7 · PostgreSQL 17 · arquitectura hexagonal · ROP (`neverthrow`) · Jest | [apps/backend/README.md](apps/backend/README.md) |
 | `apps/frontend` | React 19 · Redux Toolkit · Tailwind CSS v4 · Vite · Jest + RTL | [apps/frontend/README.md](apps/frontend/README.md) |
 
+## Despliegue
+
+Desplegado en AWS con **EC2** (backend), **S3** (frontend) y **CloudFront** (HTTPS y un solo dominio para la app y la API).
+
+| Qué | URL |
+|---|---|
+| Tienda | https://d2i7qg4qorzq4u.cloudfront.net |
+| Swagger de la API | https://d2i7qg4qorzq4u.cloudfront.net/api/v1/docs |
+
 ## Inicio rápido
 
 ```bash
